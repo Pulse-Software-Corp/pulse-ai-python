@@ -2,3 +2,4 @@
 .github/workflows/ci.yml
 README.md
 LICENSE
+SECURITY.md
