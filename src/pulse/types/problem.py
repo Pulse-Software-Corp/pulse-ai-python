@@ -76,6 +76,11 @@ class Problem(UniversalBaseModel):
     The cause within the code.
     """
 
+    provider: typing.Optional[str] = pydantic.Field(default=None)
+    """
+    The connected service the `file_url` is in: `microsoft`, `google`, `box` or `aws_s3`.
+    """
+
     parse_id: typing.Optional[str] = pydantic.Field(default=None)
     """
     The parse the request recorded.

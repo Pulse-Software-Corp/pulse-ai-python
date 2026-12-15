@@ -35,7 +35,7 @@ class ExtractConfigParams(typing_extensions.TypedDict):
 
     confidence: typing_extensions.NotRequired[ExtractConfigConfidence]
     """
-    `agentic` gives more reliable confidence scores, at an extra charge per page. It must be enabled for your organization.
+    `agentic` gives more reliable confidence scores, at an extra charge per page.
     """
 
     format: typing_extensions.NotRequired[ExtractConfigFormatParams]

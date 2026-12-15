@@ -45,7 +45,7 @@ class TablesClient:
         request_options: typing.Optional[RequestOptions] = None,
     ) -> TableResponse:
         """
-        Merge a completed parse's tables across pages and return each in the formats you ask for. Send the parse's `parse_id` with `config` or a saved `config_id`. It costs 0.5 credits per table returned. By default, the call waits for the job to end. With `async: true`, it returns `202` at once. Read the tables at `GET /tables/{tables_id}/result`. Tables must be enabled for your organization.
+        Merge a completed parse's tables across pages and return each in the formats you ask for. Send the parse's `parse_id` with `config` or a saved `config_id`. It costs 0.25 credits per table in the parse's selected pages, before merging (1.25 with `effort: high`). By default, the call waits for the job to end. With `async: true`, it returns `202` at once. Read the tables at `GET /tables/{tables_id}/result`. Tables must be enabled for your organization.
 
         Parameters
         ----------
@@ -87,7 +87,7 @@ class TablesClient:
 
     def get(self, tables_id: str, *, request_options: typing.Optional[RequestOptions] = None) -> TableStatusResponse:
         """
-        Get a tables job's status. Once it is `completed`, read its tables at `GET /tables/{tables_id}/result`. Anyone in your organization can read the status.
+        Get a tables job's status. Once it is `completed`, read its tables at `GET /tables/{tables_id}/result`. An organization admin, or an API key acting as one, can read any job of the organization; a member who isn't an admin, or a key or OAuth token acting as a member, reads only their own.
 
         Parameters
         ----------
@@ -149,7 +149,7 @@ class TablesClient:
 
     def get_result(self, tables_id: str, *, request_options: typing.Optional[RequestOptions] = None) -> TableResult:
         """
-        Get a completed job's tables in the formats `config.format` asked for, with the credits it used. Anyone in your organization can read it. A `TABLE_ANALYSIS_SKIPPED`, `MERGE_NOT_VERIFIED` or `MERGE_FALLBACK` warning means some cross-page merges may be wrong, so check those tables.
+        Get a completed job's tables in the formats `config.format` asked for, with the credits it used. An organization admin, or an API key acting as one, can read any job of the organization; a member who isn't an admin, or a key or OAuth token acting as a member, reads only their own.
 
         Parameters
         ----------
@@ -214,7 +214,7 @@ class AsyncTablesClient:
         request_options: typing.Optional[RequestOptions] = None,
     ) -> TableResponse:
         """
-        Merge a completed parse's tables across pages and return each in the formats you ask for. Send the parse's `parse_id` with `config` or a saved `config_id`. It costs 0.5 credits per table returned. By default, the call waits for the job to end. With `async: true`, it returns `202` at once. Read the tables at `GET /tables/{tables_id}/result`. Tables must be enabled for your organization.
+        Merge a completed parse's tables across pages and return each in the formats you ask for. Send the parse's `parse_id` with `config` or a saved `config_id`. It costs 0.25 credits per table in the parse's selected pages, before merging (1.25 with `effort: high`). By default, the call waits for the job to end. With `async: true`, it returns `202` at once. Read the tables at `GET /tables/{tables_id}/result`. Tables must be enabled for your organization.
 
         Parameters
         ----------
@@ -266,7 +266,7 @@ class AsyncTablesClient:
         self, tables_id: str, *, request_options: typing.Optional[RequestOptions] = None
     ) -> TableStatusResponse:
         """
-        Get a tables job's status. Once it is `completed`, read its tables at `GET /tables/{tables_id}/result`. Anyone in your organization can read the status.
+        Get a tables job's status. Once it is `completed`, read its tables at `GET /tables/{tables_id}/result`. An organization admin, or an API key acting as one, can read any job of the organization; a member who isn't an admin, or a key or OAuth token acting as a member, reads only their own.
 
         Parameters
         ----------
@@ -348,7 +348,7 @@ class AsyncTablesClient:
         self, tables_id: str, *, request_options: typing.Optional[RequestOptions] = None
     ) -> TableResult:
         """
-        Get a completed job's tables in the formats `config.format` asked for, with the credits it used. Anyone in your organization can read it. A `TABLE_ANALYSIS_SKIPPED`, `MERGE_NOT_VERIFIED` or `MERGE_FALLBACK` warning means some cross-page merges may be wrong, so check those tables.
+        Get a completed job's tables in the formats `config.format` asked for, with the credits it used. An organization admin, or an API key acting as one, can read any job of the organization; a member who isn't an admin, or a key or OAuth token acting as a member, reads only their own.
 
         Parameters
         ----------

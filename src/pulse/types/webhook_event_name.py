@@ -2,7 +2,7 @@
 
 import typing
 
-CreateWebhookRequestEventsItem = typing.Union[
+WebhookEventName = typing.Union[
     typing.Literal[
         "parse.queued",
         "parse.processing",

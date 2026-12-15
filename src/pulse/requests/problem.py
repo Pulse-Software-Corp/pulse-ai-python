@@ -75,6 +75,11 @@ class ProblemParams(typing_extensions.TypedDict):
     The cause within the code.
     """
 
+    provider: typing_extensions.NotRequired[str]
+    """
+    The connected service the `file_url` is in: `microsoft`, `google`, `box` or `aws_s3`.
+    """
+
     parse_id: typing_extensions.NotRequired[str]
     """
     The parse the request recorded.

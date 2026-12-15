@@ -12,7 +12,7 @@ class FootnoteParams(typing_extensions.TypedDict):
 
     symbol: str
     """
-    The footnote's mark, such as `1` or `*`.
+    The footnote's mark as a plain number, letter or symbol, such as `1` or `*`: a note marked `¹` or `(1)` reads `1`.
     """
 
     text: str

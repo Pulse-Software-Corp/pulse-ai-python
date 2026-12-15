@@ -20,6 +20,7 @@ from ..errors.not_found_error import NotFoundError
 from ..errors.payment_required_error import PaymentRequiredError
 from ..errors.service_unavailable_error import ServiceUnavailableError
 from ..errors.unauthorized_error import UnauthorizedError
+from ..errors.unprocessable_entity_error import UnprocessableEntityError
 from ..requests.table_config import TableConfigParams
 from ..types.problem import Problem
 from ..types.table_response import TableResponse
@@ -45,7 +46,7 @@ class RawTablesClient:
         request_options: typing.Optional[RequestOptions] = None,
     ) -> HttpResponse[TableResponse]:
         """
-        Merge a completed parse's tables across pages and return each in the formats you ask for. Send the parse's `parse_id` with `config` or a saved `config_id`. It costs 0.5 credits per table returned. By default, the call waits for the job to end. With `async: true`, it returns `202` at once. Read the tables at `GET /tables/{tables_id}/result`. Tables must be enabled for your organization.
+        Merge a completed parse's tables across pages and return each in the formats you ask for. Send the parse's `parse_id` with `config` or a saved `config_id`. It costs 0.25 credits per table in the parse's selected pages, before merging (1.25 with `effort: high`). By default, the call waits for the job to end. With `async: true`, it returns `202` at once. Read the tables at `GET /tables/{tables_id}/result`. Tables must be enabled for your organization.
 
         Parameters
         ----------
@@ -176,6 +177,17 @@ class RawTablesClient:
                         ),
                     ),
                 )
+            if _response.status_code == 422:
+                raise UnprocessableEntityError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Problem,
+                        parse_obj_as(
+                            type_=Problem,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
             if _response.status_code == 500:
                 raise InternalServerError(
                     headers=dict(_response.headers),
@@ -211,7 +223,7 @@ class RawTablesClient:
         self, tables_id: str, *, request_options: typing.Optional[RequestOptions] = None
     ) -> HttpResponse[TableStatusResponse]:
         """
-        Get a tables job's status. Once it is `completed`, read its tables at `GET /tables/{tables_id}/result`. Anyone in your organization can read the status.
+        Get a tables job's status. Once it is `completed`, read its tables at `GET /tables/{tables_id}/result`. An organization admin, or an API key acting as one, can read any job of the organization; a member who isn't an admin, or a key or OAuth token acting as a member, reads only their own.
 
         Parameters
         ----------
@@ -446,7 +458,7 @@ class RawTablesClient:
         self, tables_id: str, *, request_options: typing.Optional[RequestOptions] = None
     ) -> HttpResponse[TableResult]:
         """
-        Get a completed job's tables in the formats `config.format` asked for, with the credits it used. Anyone in your organization can read it. A `TABLE_ANALYSIS_SKIPPED`, `MERGE_NOT_VERIFIED` or `MERGE_FALLBACK` warning means some cross-page merges may be wrong, so check those tables.
+        Get a completed job's tables in the formats `config.format` asked for, with the credits it used. An organization admin, or an API key acting as one, can read any job of the organization; a member who isn't an admin, or a key or OAuth token acting as a member, reads only their own.
 
         Parameters
         ----------
@@ -545,6 +557,17 @@ class RawTablesClient:
                         ),
                     ),
                 )
+            if _response.status_code == 422:
+                raise UnprocessableEntityError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Problem,
+                        parse_obj_as(
+                            type_=Problem,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
             if _response.status_code == 500:
                 raise InternalServerError(
                     headers=dict(_response.headers),
@@ -591,7 +614,7 @@ class AsyncRawTablesClient:
         request_options: typing.Optional[RequestOptions] = None,
     ) -> AsyncHttpResponse[TableResponse]:
         """
-        Merge a completed parse's tables across pages and return each in the formats you ask for. Send the parse's `parse_id` with `config` or a saved `config_id`. It costs 0.5 credits per table returned. By default, the call waits for the job to end. With `async: true`, it returns `202` at once. Read the tables at `GET /tables/{tables_id}/result`. Tables must be enabled for your organization.
+        Merge a completed parse's tables across pages and return each in the formats you ask for. Send the parse's `parse_id` with `config` or a saved `config_id`. It costs 0.25 credits per table in the parse's selected pages, before merging (1.25 with `effort: high`). By default, the call waits for the job to end. With `async: true`, it returns `202` at once. Read the tables at `GET /tables/{tables_id}/result`. Tables must be enabled for your organization.
 
         Parameters
         ----------
@@ -722,6 +745,17 @@ class AsyncRawTablesClient:
                         ),
                     ),
                 )
+            if _response.status_code == 422:
+                raise UnprocessableEntityError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Problem,
+                        parse_obj_as(
+                            type_=Problem,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
             if _response.status_code == 500:
                 raise InternalServerError(
                     headers=dict(_response.headers),
@@ -757,7 +791,7 @@ class AsyncRawTablesClient:
         self, tables_id: str, *, request_options: typing.Optional[RequestOptions] = None
     ) -> AsyncHttpResponse[TableStatusResponse]:
         """
-        Get a tables job's status. Once it is `completed`, read its tables at `GET /tables/{tables_id}/result`. Anyone in your organization can read the status.
+        Get a tables job's status. Once it is `completed`, read its tables at `GET /tables/{tables_id}/result`. An organization admin, or an API key acting as one, can read any job of the organization; a member who isn't an admin, or a key or OAuth token acting as a member, reads only their own.
 
         Parameters
         ----------
@@ -992,7 +1026,7 @@ class AsyncRawTablesClient:
         self, tables_id: str, *, request_options: typing.Optional[RequestOptions] = None
     ) -> AsyncHttpResponse[TableResult]:
         """
-        Get a completed job's tables in the formats `config.format` asked for, with the credits it used. Anyone in your organization can read it. A `TABLE_ANALYSIS_SKIPPED`, `MERGE_NOT_VERIFIED` or `MERGE_FALLBACK` warning means some cross-page merges may be wrong, so check those tables.
+        Get a completed job's tables in the formats `config.format` asked for, with the credits it used. An organization admin, or an API key acting as one, can read any job of the organization; a member who isn't an admin, or a key or OAuth token acting as a member, reads only their own.
 
         Parameters
         ----------
@@ -1082,6 +1116,17 @@ class AsyncRawTablesClient:
                 )
             if _response.status_code == 410:
                 raise GoneError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Problem,
+                        parse_obj_as(
+                            type_=Problem,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 422:
+                raise UnprocessableEntityError(
                     headers=dict(_response.headers),
                     body=typing.cast(
                         Problem,

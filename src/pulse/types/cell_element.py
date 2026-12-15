@@ -36,7 +36,7 @@ class CellElement(UniversalBaseModel):
 
     selected: typing.Optional[bool] = pydantic.Field(default=None)
     """
-    `true` on a ticked checkbox or radio button. Present only with `enhancements.detect: ["selections"]`.
+    `true` on a ticked checkbox or radio button, and `false` on one detected as not ticked. Present only with `enhancements.detect: ["selections"]`.
     """
 
     page: int = pydantic.Field()

@@ -144,7 +144,7 @@ class RawOrgClient:
         request_options: typing.Optional[RequestOptions] = None,
     ) -> HttpResponse[OrgSettings]:
         """
-        Change your organization's settings. Only the fields you send change, and `{}` changes nothing. Only an organization admin can make changes. A new `default_api_version` takes effect within a minute.
+        Change your organization's settings. Only the fields you send change, and `{}` changes nothing. Only an organization admin signed in to the dashboard can make changes, so an API key is refused. A new `default_api_version` takes effect within a minute.
 
         Parameters
         ----------
@@ -385,7 +385,7 @@ class AsyncRawOrgClient:
         request_options: typing.Optional[RequestOptions] = None,
     ) -> AsyncHttpResponse[OrgSettings]:
         """
-        Change your organization's settings. Only the fields you send change, and `{}` changes nothing. Only an organization admin can make changes. A new `default_api_version` takes effect within a minute.
+        Change your organization's settings. Only the fields you send change, and `{}` changes nothing. Only an organization admin signed in to the dashboard can make changes, so an API key is refused. A new `default_api_version` takes effect within a minute.
 
         Parameters
         ----------

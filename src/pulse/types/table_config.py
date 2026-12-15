@@ -4,6 +4,7 @@ import typing
 
 import pydantic
 from ..core.pydantic_utilities import UniversalBaseModel
+from .table_config_effort import TableConfigEffort
 from .table_config_format import TableConfigFormat
 
 
@@ -20,6 +21,11 @@ class TableConfig(UniversalBaseModel):
     page_range: typing.Optional[str] = pydantic.Field(default=None)
     """
     The parse result's pages to take tables from, listed as numbers and ranges from 1, such as `1-3, 6, 8-end` (`end` is the last page). Defaults to every page. Tables merge only within these pages.
+    """
+
+    effort: typing.Optional[TableConfigEffort] = pydantic.Field(default=None)
+    """
+    How carefully the tables' pieces are read before they are merged. `high` reads them as /extract's `effort: high` does, more slowly, for 1 more credit a table.
     """
 
     model_config: typing.ClassVar[pydantic.ConfigDict] = pydantic.ConfigDict(extra="allow", frozen=True)

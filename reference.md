@@ -117,7 +117,7 @@ client.parse.run(
 <dl>
 <dd>
 
-Get a parse's status. Once it is `completed`, read its result at `GET /parse/{parse_id}/result`. Anyone in your organization can read the status.
+Get a parse's status. Once it is `completed`, read its result at `GET /parse/{parse_id}/result`. An organization admin, or an API key acting as one, can read any parse of the organization; a member who isn't an admin, or a key or OAuth token acting as a member, reads only their own.
 </dd>
 </dl>
 </dd>
@@ -263,7 +263,7 @@ client.parse.cancel(
 <dl>
 <dd>
 
-Get a completed parse's Markdown, elements and requested outputs, with the pages and credits it used. Anyone in your organization can read it. If your organization's retention deletes a result the first time it's read, save the response, because a later read returns `410`.
+Get a completed parse's Markdown, elements and requested outputs, with the pages and credits it used. An organization admin, or an API key acting as one, can read any parse of the organization; a member who isn't an admin, or a key or OAuth token acting as a member, reads only their own. If your organization's retention deletes a result the first time it's read, save the response, because a later read returns `410`.
 </dd>
 </dl>
 </dd>
@@ -759,7 +759,7 @@ client.extract.run(
 <dl>
 <dd>
 
-Get an extraction's status. Once it is `completed`, read its data at `GET /extract/{extract_id}/result`. Anyone in your organization can read the status.
+Get an extraction's status. Once it is `completed`, read its data at `GET /extract/{extract_id}/result`. An organization admin, or an API key acting as one, can read any extraction of the organization; a member who isn't an admin, or a key or OAuth token acting as a member, reads only their own.
 </dd>
 </dl>
 </dd>
@@ -1296,7 +1296,7 @@ client.split.get_result(
 <dl>
 <dd>
 
-Merge a completed parse's tables across pages and return each in the formats you ask for. Send the parse's `parse_id` with `config` or a saved `config_id`. It costs 0.5 credits per table returned. By default, the call waits for the job to end. With `async: true`, it returns `202` at once. Read the tables at `GET /tables/{tables_id}/result`. Tables must be enabled for your organization.
+Merge a completed parse's tables across pages and return each in the formats you ask for. Send the parse's `parse_id` with `config` or a saved `config_id`. It costs 0.25 credits per table in the parse's selected pages, before merging (1.25 with `effort: high`). By default, the call waits for the job to end. With `async: true`, it returns `202` at once. Read the tables at `GET /tables/{tables_id}/result`. Tables must be enabled for your organization.
 </dd>
 </dl>
 </dd>
@@ -1393,7 +1393,7 @@ client.tables.run(
 <dl>
 <dd>
 
-Get a tables job's status. Once it is `completed`, read its tables at `GET /tables/{tables_id}/result`. Anyone in your organization can read the status.
+Get a tables job's status. Once it is `completed`, read its tables at `GET /tables/{tables_id}/result`. An organization admin, or an API key acting as one, can read any job of the organization; a member who isn't an admin, or a key or OAuth token acting as a member, reads only their own.
 </dd>
 </dl>
 </dd>
@@ -1539,7 +1539,7 @@ client.tables.cancel(
 <dl>
 <dd>
 
-Get a completed job's tables in the formats `config.format` asked for, with the credits it used. Anyone in your organization can read it. A `TABLE_ANALYSIS_SKIPPED`, `MERGE_NOT_VERIFIED` or `MERGE_FALLBACK` warning means some cross-page merges may be wrong, so check those tables.
+Get a completed job's tables in the formats `config.format` asked for, with the credits it used. An organization admin, or an API key acting as one, can read any job of the organization; a member who isn't an admin, or a key or OAuth token acting as a member, reads only their own.
 </dd>
 </dl>
 </dd>
@@ -2247,7 +2247,7 @@ client.pipeline.get_result(
 <dl>
 <dd>
 
-Get the pages processed and credits used by your organization's jobs created in the window, with your plan's credit allowance. Calling this endpoint is free.
+Get the pages processed and credits used by your organization's jobs created in the window, with your plan's credit allowance. The totals are your organization's whoever asks. Calling this endpoint is free.
 </dd>
 </dl>
 </dd>
@@ -2327,7 +2327,7 @@ client.usage.get()
 <dl>
 <dd>
 
-List your organization's webhooks, newest first, without their secrets or header values.
+List your organization's webhooks, newest first, without their secrets or header values. Any member of the organization can, and each webhook's `url` is answered whole.
 </dd>
 </dl>
 </dd>
@@ -2439,7 +2439,7 @@ client.webhook.create(
 <dl>
 <dd>
 
-**events:** `typing.Optional[typing.List[CreateWebhookRequestEventsItem]]` — The events to send, each named `<job type>.<status>`, such as `extract.completed`. Defaults to none.
+**events:** `typing.Optional[typing.List[WebhookEventName]]` — The events to send, each named `<job type>.<status>`, such as `extract.completed`. Defaults to none.
     
 </dd>
 </dl>
@@ -2495,7 +2495,7 @@ client.webhook.create(
 <dl>
 <dd>
 
-Get one of your organization's webhooks, without its secret or header values.
+Get one of your organization's webhooks, without its secret or header values. Any member of the organization can, and its `url` is answered whole.
 </dd>
 </dl>
 </dd>
@@ -2690,7 +2690,7 @@ client.webhook.update(
 <dl>
 <dd>
 
-**events:** `typing.Optional[typing.List[UpdateWebhookRequestEventsItem]]` — The events to send, replacing the current list. An event you add applies only to jobs created 15 seconds or more after this request.
+**events:** `typing.Optional[typing.List[WebhookEventName]]` — The events to send, replacing the current list. An event you add applies only to jobs created 15 seconds or more after this request.
     
 </dd>
 </dl>
@@ -2888,6 +2888,598 @@ client.webhook.ping(
 </dl>
 </details>
 
+## Eval
+<details><summary><code>client.eval.<a href="src/pulse/eval/client.py">create_parse</a>(...) -> ParseEvalResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Create a parse eval: a name, a parse dataset, and how much each item of the parse rubric counts in a document's score. Creating an eval runs nothing, and an eval can't be changed.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from pulse import Pulse
+from pulse.environment import PulseEnvironment
+
+client = Pulse(
+    api_key="<value>",
+    environment=PulseEnvironment.DEFAULT,
+)
+
+client.eval.create_parse(
+    name="name",
+    dataset_id="dataset_id",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**name:** `str` — A label for the eval. It need not be unique.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**dataset_id:** `str` — A parse dataset.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**weights:** `typing.Optional[ParseWeights]` — Whole numbers that add up to exactly 100; an item left out has a weight of 0. Default: 12 for `words` and 11 for each other item. An empty `weights` returns a `400`.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.eval.<a href="src/pulse/eval/client.py">get_parse</a>(...) -> ParseEvalResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Get one eval, exactly as creating it returned it.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from pulse import Pulse
+from pulse.environment import PulseEnvironment
+
+client = Pulse(
+    api_key="<value>",
+    environment=PulseEnvironment.DEFAULT,
+)
+
+client.eval.get_parse(
+    eval_id="eval_id",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**eval_id:** `str` — The `eval_id` that creating the eval returned.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.eval.<a href="src/pulse/eval/client.py">list_parse_runs</a>(...) -> RunListResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+List an eval's runs, newest first, or only the runs you started when you aren't an admin: each run's `run_id`, `name` and `status`, its `overall` once it has completed, and when it was created and ended. Read a run's scores for each item and each document at `GET /eval/run/parse/{run_id}/result`. Send `limit` to list a page at a time: each page's `next_cursor`, sent as `cursor`, lists the next.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from pulse import Pulse
+from pulse.environment import PulseEnvironment
+
+client = Pulse(
+    api_key="<value>",
+    environment=PulseEnvironment.DEFAULT,
+)
+
+client.eval.list_parse_runs(
+    eval_id="eval_id",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**eval_id:** `str` — The `eval_id` that creating the eval returned.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**limit:** `typing.Optional[int]` — The most entries a page holds, from 1 to 200; 50 when only `cursor` is sent. Without either, every entry comes back in one response.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**cursor:** `typing.Optional[str]` — The previous page's `next_cursor`.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.eval.<a href="src/pulse/eval/client.py">create_extract</a>(...) -> ExtractEvalResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Create an extract eval: a name, an extract dataset, and how much each item of the extract rubric counts in a document's score. Creating an eval runs nothing, and an eval can't be changed.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from pulse import Pulse
+from pulse.environment import PulseEnvironment
+
+client = Pulse(
+    api_key="<value>",
+    environment=PulseEnvironment.DEFAULT,
+)
+
+client.eval.create_extract(
+    name="name",
+    dataset_id="dataset_id",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**name:** `str` — A label for the eval. It need not be unique.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**dataset_id:** `str` — An extract dataset.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**weights:** `typing.Optional[ExtractWeights]` — `field_accuracy` is the one item, so its weight is always 100, the default. An empty `weights` adds up to 0 and returns a `400`.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.eval.<a href="src/pulse/eval/client.py">get_extract</a>(...) -> ExtractEvalResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Get one eval, exactly as creating it returned it.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from pulse import Pulse
+from pulse.environment import PulseEnvironment
+
+client = Pulse(
+    api_key="<value>",
+    environment=PulseEnvironment.DEFAULT,
+)
+
+client.eval.get_extract(
+    eval_id="eval_id",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**eval_id:** `str` — The `eval_id` that creating the eval returned.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.eval.<a href="src/pulse/eval/client.py">list_extract_runs</a>(...) -> RunListResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+List an eval's runs, newest first, or only the runs you started when you aren't an admin: each run's `run_id`, `name` and `status`, its `overall` once it has completed, and when it was created and ended. Read a run's scores for each item and each document at `GET /eval/run/extract/{run_id}/result`. Send `limit` to list a page at a time: each page's `next_cursor`, sent as `cursor`, lists the next.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from pulse import Pulse
+from pulse.environment import PulseEnvironment
+
+client = Pulse(
+    api_key="<value>",
+    environment=PulseEnvironment.DEFAULT,
+)
+
+client.eval.list_extract_runs(
+    eval_id="eval_id",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**eval_id:** `str` — The `eval_id` that creating the eval returned.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**limit:** `typing.Optional[int]` — The most entries a page holds, from 1 to 200; 50 when only `cursor` is sent. Without either, every entry comes back in one response.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**cursor:** `typing.Optional[str]` — The previous page's `next_cursor`.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.eval.<a href="src/pulse/eval/client.py">list</a>(...) -> EvalListResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+List your organization's evals, or only the ones you created when you aren't an admin, newest first: parse and extract together, or one `type`. An entry is the whole eval, with its `type`. Send `limit` to list a page at a time: each page's `next_cursor`, sent as `cursor`, lists the next.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from pulse import Pulse
+from pulse.environment import PulseEnvironment
+
+client = Pulse(
+    api_key="<value>",
+    environment=PulseEnvironment.DEFAULT,
+)
+
+client.eval.list()
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**limit:** `typing.Optional[int]` — The most entries a page holds, from 1 to 200; 50 when only `cursor` is sent. Without either, every entry comes back in one response.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**cursor:** `typing.Optional[str]` — The previous page's `next_cursor`.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**type:** `typing.Optional[ListEvalRequestType]` — Only entries of this type. Without it, both types.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 ## Charts Configs
 <details><summary><code>client.charts.configs.<a href="src/pulse/charts/configs/client.py">list</a>() -> ChartsConfigListResponse</code></summary>
 <dl>
@@ -2901,7 +3493,7 @@ client.webhook.ping(
 <dl>
 <dd>
 
-List your organization's saved `/charts` configs, newest first.
+List your organization's saved `/charts` configs, or only the ones you saved when you aren't an admin, newest first.
 </dd>
 </dl>
 </dd>
@@ -3109,7 +3701,7 @@ client.charts.configs.delete_all()
 <dl>
 <dd>
 
-Get one of your organization's saved `/charts` configs.
+Get a saved `/charts` config: any of your organization's, or one you saved when you aren't an admin.
 </dd>
 </dl>
 </dd>
@@ -3182,7 +3774,7 @@ client.charts.configs.get(
 <dl>
 <dd>
 
-Delete a saved config. Its id is refused afterwards.
+Delete a saved config. Its id is refused afterwards. With `If-Match`, only the version it names is deleted.
 </dd>
 </dl>
 </dd>
@@ -3231,6 +3823,14 @@ client.charts.configs.delete(
 <dl>
 <dd>
 
+**if_match:** `typing.Optional[str]` — The config's `etag`, or `*` for any.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
 **request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
     
 </dd>
@@ -3255,7 +3855,7 @@ client.charts.configs.delete(
 <dl>
 <dd>
 
-Rename a saved config, replace its whole config, or both. An empty body changes nothing.
+Rename a saved config, replace its whole config, or both. An empty body changes nothing. With `If-Match`, only the version it names is changed.
 </dd>
 </dl>
 </dd>
@@ -3304,6 +3904,14 @@ client.charts.configs.update(
 <dl>
 <dd>
 
+**if_match:** `typing.Optional[str]` — The config's `etag`, or `*` for any.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
 **name:** `typing.Optional[str]` 
     
 </dd>
@@ -3345,7 +3953,7 @@ client.charts.configs.update(
 <dl>
 <dd>
 
-List your organization's saved `/classify` configs, newest first.
+List your organization's saved `/classify` configs, or only the ones you saved when you aren't an admin, newest first.
 </dd>
 </dl>
 </dd>
@@ -3559,7 +4167,7 @@ client.classify.configs.delete_all()
 <dl>
 <dd>
 
-Get one of your organization's saved `/classify` configs.
+Get a saved `/classify` config: any of your organization's, or one you saved when you aren't an admin.
 </dd>
 </dl>
 </dd>
@@ -3632,7 +4240,7 @@ client.classify.configs.get(
 <dl>
 <dd>
 
-Delete a saved config. Its id is refused afterwards.
+Delete a saved config. Its id is refused afterwards. With `If-Match`, only the version it names is deleted.
 </dd>
 </dl>
 </dd>
@@ -3681,6 +4289,14 @@ client.classify.configs.delete(
 <dl>
 <dd>
 
+**if_match:** `typing.Optional[str]` — The config's `etag`, or `*` for any.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
 **request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
     
 </dd>
@@ -3705,7 +4321,7 @@ client.classify.configs.delete(
 <dl>
 <dd>
 
-Rename a saved config, replace its whole config, or both. An empty body changes nothing.
+Rename a saved config, replace its whole config, or both. An empty body changes nothing. With `If-Match`, only the version it names is changed.
 </dd>
 </dl>
 </dd>
@@ -3754,6 +4370,14 @@ client.classify.configs.update(
 <dl>
 <dd>
 
+**if_match:** `typing.Optional[str]` — The config's `etag`, or `*` for any.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
 **name:** `typing.Optional[str]` 
     
 </dd>
@@ -3763,6 +4387,1216 @@ client.classify.configs.update(
 <dd>
 
 **config:** `typing.Optional[ClassifyConfig]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+## Eval Dataset
+<details><summary><code>client.eval.dataset.<a href="src/pulse/eval/dataset/client.py">create_parse</a>(...) -> ParseDatasetResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Create a parse dataset: a named list of documents, each a `file_url` and, if you have one, a `ground_truth_url`. A PDF or an image sent without one is still scored. Nothing is fetched here: a run reads each URL when it needs it, so the URLs must still work then. A dataset can't be edited; to change its documents, create a new one.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from pulse import Pulse
+from pulse.environment import PulseEnvironment
+
+client = Pulse(
+    api_key="<value>",
+    environment=PulseEnvironment.DEFAULT,
+)
+
+client.eval.dataset.create_parse(
+    name="name",
+    documents=[
+        {
+            "file_url": "file_url"
+        }
+    ],
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**name:** `str` — A label for the dataset. It need not be unique.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**documents:** `typing.List[ParseDocumentInput]` — 1 or more documents, up to your organization's limit: 1,000 unless a different one is set.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.eval.dataset.<a href="src/pulse/eval/dataset/client.py">get_parse</a>(...) -> ParseDatasetResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Get one dataset, exactly as creating it returned it.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from pulse import Pulse
+from pulse.environment import PulseEnvironment
+
+client = Pulse(
+    api_key="<value>",
+    environment=PulseEnvironment.DEFAULT,
+)
+
+client.eval.dataset.get_parse(
+    dataset_id="dataset_id",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**dataset_id:** `str` — The `dataset_id` that creating the dataset returned.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.eval.dataset.<a href="src/pulse/eval/dataset/client.py">delete_parse</a>(...) -> DatasetDeleteResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Delete a dataset with its kept ground truths and its evals. If the request fails part way, send it again.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from pulse import Pulse
+from pulse.environment import PulseEnvironment
+
+client = Pulse(
+    api_key="<value>",
+    environment=PulseEnvironment.DEFAULT,
+)
+
+client.eval.dataset.delete_parse(
+    dataset_id="dataset_id",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**dataset_id:** `str` — The `dataset_id` that creating the dataset returned.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.eval.dataset.<a href="src/pulse/eval/dataset/client.py">create_extract</a>(...) -> ExtractDatasetResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Create an extract dataset: a named list of documents, each a `file_url` and a `ground_truth_url`, with the `parse_config` that parses them and the `input_schema` their extractions fill. Nothing is fetched here: a run reads each URL when it needs it, so the URLs must still work then. A dataset can't be edited; to change its documents, create a new one.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from pulse import Pulse
+from pulse.environment import PulseEnvironment
+
+client = Pulse(
+    api_key="<value>",
+    environment=PulseEnvironment.DEFAULT,
+)
+
+client.eval.dataset.create_extract(
+    name="name",
+    parse_config={
+        "model": "ultra-2"
+    },
+    input_schema={
+        "key": "value"
+    },
+    documents=[
+        {
+            "file_url": "file_url",
+            "ground_truth_url": "ground_truth_url"
+        }
+    ],
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**name:** `str` — A label for the dataset. It need not be unique.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**parse_config:** `ParseConfig` — How every document is parsed before extraction. It is the config of `POST /parse`, checked the same way.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**input_schema:** `typing.Dict[str, typing.Any]` — The fields to extract. Checked as `config.input_schema` is on `POST /extract`.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**documents:** `typing.List[ExtractDocumentInput]` — 1 or more documents, up to your organization's limit and never more than 1,000.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.eval.dataset.<a href="src/pulse/eval/dataset/client.py">get_extract</a>(...) -> ExtractDatasetResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Get one dataset, exactly as creating it returned it.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from pulse import Pulse
+from pulse.environment import PulseEnvironment
+
+client = Pulse(
+    api_key="<value>",
+    environment=PulseEnvironment.DEFAULT,
+)
+
+client.eval.dataset.get_extract(
+    dataset_id="dataset_id",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**dataset_id:** `str` — The `dataset_id` that creating the dataset returned.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.eval.dataset.<a href="src/pulse/eval/dataset/client.py">delete_extract</a>(...) -> DatasetDeleteResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Delete a dataset with its kept ground truths and its evals. If the request fails part way, send it again.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from pulse import Pulse
+from pulse.environment import PulseEnvironment
+
+client = Pulse(
+    api_key="<value>",
+    environment=PulseEnvironment.DEFAULT,
+)
+
+client.eval.dataset.delete_extract(
+    dataset_id="dataset_id",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**dataset_id:** `str` — The `dataset_id` that creating the dataset returned.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.eval.dataset.<a href="src/pulse/eval/dataset/client.py">list</a>(...) -> DatasetListResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+List your organization's datasets, or only the ones you created when you aren't an admin, newest first: parse and extract together, or one `type`. An entry is the dataset without its documents, `parse_config` and `input_schema`, with its `type`. Send `limit` to list a page at a time: each page's `next_cursor`, sent as `cursor`, lists the next.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from pulse import Pulse
+from pulse.environment import PulseEnvironment
+
+client = Pulse(
+    api_key="<value>",
+    environment=PulseEnvironment.DEFAULT,
+)
+
+client.eval.dataset.list()
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**limit:** `typing.Optional[int]` — The most entries a page holds, from 1 to 200; 50 when only `cursor` is sent. Without either, every entry comes back in one response.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**cursor:** `typing.Optional[str]` — The previous page's `next_cursor`.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**type:** `typing.Optional[ListDatasetRequestType]` — Only entries of this type. Without it, both types.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+## Eval Run
+<details><summary><code>client.eval.run.<a href="src/pulse/eval/run/client.py">run_parse</a>(...) -> RunResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Run a parse eval with a parse config: `config`, the config of `POST /parse` and checked as it checks it, or `config_id`, a saved one. Each document's ground truth is made ready the first time a run needs it and kept, or, where your organization's retention doesn't keep data, by each run and deleted once graded; a document sent without one costs 15 credits a page each time one is made, if your plan and key cover it. Each document is graded for free; a step that fails costs nothing.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from pulse import Pulse
+from pulse.environment import PulseEnvironment
+
+client = Pulse(
+    api_key="<value>",
+    environment=PulseEnvironment.DEFAULT,
+)
+
+client.eval.run.run_parse(
+    name="name",
+    eval_id="eval_id",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**name:** `str` — A label for the run. It need not be unique.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**eval_id:** `str` — The eval to run: one of this route's type.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**config:** `typing.Optional[ParseConfig]` — This request's options.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**config_id:** `typing.Optional[str]` — A saved config's id, sent in place of `config`.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.eval.run.<a href="src/pulse/eval/run/client.py">get_parse</a>(...) -> ParseRunStatusResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Get a run's status, with its documents counted by the step each has reached. The run has ended once `status` is `completed`, `failed` or `canceled`.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from pulse import Pulse
+from pulse.environment import PulseEnvironment
+
+client = Pulse(
+    api_key="<value>",
+    environment=PulseEnvironment.DEFAULT,
+)
+
+client.eval.run.get_parse(
+    run_id="run_id",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**run_id:** `str` — The `run_id` that starting the run returned.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.eval.run.<a href="src/pulse/eval/run/client.py">cancel_parse</a>(...) -> ParseRunStatusResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Cancel a run that hasn't ended. Its parses still running are canceled. An admin of your organization can cancel any run. A member who isn't an admin, or an API key they created, cancels only a run they started.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from pulse import Pulse
+from pulse.environment import PulseEnvironment
+
+client = Pulse(
+    api_key="<value>",
+    environment=PulseEnvironment.DEFAULT,
+)
+
+client.eval.run.cancel_parse(
+    run_id="run_id",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**run_id:** `str` — The `run_id` that starting the run returned.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.eval.run.<a href="src/pulse/eval/run/client.py">get_parse_result</a>(...) -> ParseRunResult</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Get a completed run's result: its overall score, each rubric item's score and each document's scores or error, with the config it tested. Scores are not rounded. It is kept as your organization's retention keeps results.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from pulse import Pulse
+from pulse.environment import PulseEnvironment
+
+client = Pulse(
+    api_key="<value>",
+    environment=PulseEnvironment.DEFAULT,
+)
+
+client.eval.run.get_parse_result(
+    run_id="run_id",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**run_id:** `str` — The `run_id` that starting the run returned.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.eval.run.<a href="src/pulse/eval/run/client.py">run_extract</a>(...) -> RunResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Run an extract eval with an extract config: `config`, the config of `POST /extract` and checked as it checks it, or `config_id`, a saved one; its `input_schema` must be the dataset's in everything but descriptions, titles, examples and comments. The first run parses the dataset's documents with its `parse_config`, and later runs reuse the parses; if your organization's retention doesn't keep data, every run parses them. Each document is extracted, billed as `POST /extract` bills, and graded for free; a step that fails costs nothing.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from pulse import Pulse
+from pulse.environment import PulseEnvironment
+
+client = Pulse(
+    api_key="<value>",
+    environment=PulseEnvironment.DEFAULT,
+)
+
+client.eval.run.run_extract(
+    name="name",
+    eval_id="eval_id",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**name:** `str` — A label for the run. It need not be unique.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**eval_id:** `str` — The eval to run: one of this route's type.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**config:** `typing.Optional[ExtractConfig]` — This request's options.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**config_id:** `typing.Optional[str]` — A saved config's id, sent in place of `config`.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.eval.run.<a href="src/pulse/eval/run/client.py">get_extract</a>(...) -> ExtractRunStatusResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Get a run's status, with its documents counted by the step each has reached. The run has ended once `status` is `completed`, `failed` or `canceled`.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from pulse import Pulse
+from pulse.environment import PulseEnvironment
+
+client = Pulse(
+    api_key="<value>",
+    environment=PulseEnvironment.DEFAULT,
+)
+
+client.eval.run.get_extract(
+    run_id="run_id",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**run_id:** `str` — The `run_id` that starting the run returned.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.eval.run.<a href="src/pulse/eval/run/client.py">cancel_extract</a>(...) -> ExtractRunStatusResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Cancel a run that hasn't ended. Its extractions still running are canceled, and its own parses where it has them; the dataset's parses, which later runs reuse, are kept. An admin of your organization can cancel any run. A member who isn't an admin, or an API key they created, cancels only a run they started.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from pulse import Pulse
+from pulse.environment import PulseEnvironment
+
+client = Pulse(
+    api_key="<value>",
+    environment=PulseEnvironment.DEFAULT,
+)
+
+client.eval.run.cancel_extract(
+    run_id="run_id",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**run_id:** `str` — The `run_id` that starting the run returned.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.eval.run.<a href="src/pulse/eval/run/client.py">get_extract_result</a>(...) -> ExtractRunResult</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Get a completed run's result: its overall score, each rubric item's score and each document's scores or error, with the config it tested. Each graded document's `fields` names each field counted right, wrong, missing and made up, with the values compared. List items are paired by what they hold. `correct`, `wrong` and `missing` name a field by its place in the ground truth. `made_up` names a field by its place in the extraction. Scores are not rounded. It is kept as your organization's retention keeps results.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from pulse import Pulse
+from pulse.environment import PulseEnvironment
+
+client = Pulse(
+    api_key="<value>",
+    environment=PulseEnvironment.DEFAULT,
+)
+
+client.eval.run.get_extract_result(
+    run_id="run_id",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**run_id:** `str` — The `run_id` that starting the run returned.
     
 </dd>
 </dl>
@@ -3795,7 +5629,7 @@ client.classify.configs.update(
 <dl>
 <dd>
 
-List your organization's saved `/extract` configs, newest first.
+List your organization's saved `/extract` configs, or only the ones you saved when you aren't an admin, newest first.
 </dd>
 </dl>
 </dd>
@@ -4007,7 +5841,7 @@ client.extract.configs.delete_all()
 <dl>
 <dd>
 
-Get one of your organization's saved `/extract` configs.
+Get a saved `/extract` config: any of your organization's, or one you saved when you aren't an admin.
 </dd>
 </dl>
 </dd>
@@ -4080,7 +5914,7 @@ client.extract.configs.get(
 <dl>
 <dd>
 
-Delete a saved config. Its id is refused afterwards.
+Delete a saved config. Its id is refused afterwards. With `If-Match`, only the version it names is deleted.
 </dd>
 </dl>
 </dd>
@@ -4129,6 +5963,14 @@ client.extract.configs.delete(
 <dl>
 <dd>
 
+**if_match:** `typing.Optional[str]` — The config's `etag`, or `*` for any.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
 **request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
     
 </dd>
@@ -4153,7 +5995,7 @@ client.extract.configs.delete(
 <dl>
 <dd>
 
-Rename a saved config, replace its whole config, or both. An empty body changes nothing.
+Rename a saved config, replace its whole config, or both. An empty body changes nothing. With `If-Match`, only the version it names is changed.
 </dd>
 </dl>
 </dd>
@@ -4202,6 +6044,14 @@ client.extract.configs.update(
 <dl>
 <dd>
 
+**if_match:** `typing.Optional[str]` — The config's `etag`, or `*` for any.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
 **name:** `typing.Optional[str]` 
     
 </dd>
@@ -4243,7 +6093,7 @@ client.extract.configs.update(
 <dl>
 <dd>
 
-List your organization's saved `/parse` configs, newest first.
+List your organization's saved `/parse` configs, or only the ones you saved when you aren't an admin, newest first.
 </dd>
 </dl>
 </dd>
@@ -4453,7 +6303,7 @@ client.parse.configs.delete_all()
 <dl>
 <dd>
 
-Get one of your organization's saved `/parse` configs.
+Get a saved `/parse` config: any of your organization's, or one you saved when you aren't an admin.
 </dd>
 </dl>
 </dd>
@@ -4526,7 +6376,7 @@ client.parse.configs.get(
 <dl>
 <dd>
 
-Delete a saved config. Its id is refused afterwards.
+Delete a saved config. Its id is refused afterwards. With `If-Match`, only the version it names is deleted.
 </dd>
 </dl>
 </dd>
@@ -4575,6 +6425,14 @@ client.parse.configs.delete(
 <dl>
 <dd>
 
+**if_match:** `typing.Optional[str]` — The config's `etag`, or `*` for any.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
 **request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
     
 </dd>
@@ -4599,7 +6457,7 @@ client.parse.configs.delete(
 <dl>
 <dd>
 
-Rename a saved config, replace its whole config, or both. An empty body changes nothing.
+Rename a saved config, replace its whole config, or both. An empty body changes nothing. With `If-Match`, only the version it names is changed.
 </dd>
 </dl>
 </dd>
@@ -4641,6 +6499,14 @@ client.parse.configs.update(
 <dd>
 
 **config_id:** `str` — The saved config's `config_id`.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**if_match:** `typing.Optional[str]` — The config's `etag`, or `*` for any.
     
 </dd>
 </dl>
@@ -4738,7 +6604,7 @@ client.parse.batch.run(
 <dl>
 <dd>
 
-**file_urls:** `typing.Optional[typing.List[str]]` — Public `http` or `https` URLs, or `s3://` or `gs://` URLs of public objects or of your organization's Pulse files. Each is fetched when its job runs, so a signed URL must still be valid then.
+**file_urls:** `typing.Optional[typing.List[str]]` — Public `http` or `https` URLs, or `s3://` or `gs://` URLs of public objects or your Pulse files, fetched when each job runs, so signed URLs must stay valid. A private-network URL refuses the whole batch.
     
 </dd>
 </dl>
@@ -4875,7 +6741,7 @@ client.parse.batch.get(
 <dl>
 <dd>
 
-Cancel a batch that hasn't ended. The batch becomes `canceled` at once, and its unfinished jobs are canceled within seconds. A job that finishes first keeps its result, so `summary` and the manifest can change until every job has ended. Anyone in your organization can cancel a batch. A batch that has already ended returns `409`.
+Cancel a batch that hasn't ended. The batch becomes `canceled` at once, and its unfinished jobs are canceled within seconds. A job that finishes first keeps its result, so `summary` and the manifest can change until every job has ended. Only the user who started a batch, or an API key they created, can cancel it. A batch that has already ended returns `409`.
 </dd>
 </dl>
 </dd>
@@ -5038,7 +6904,7 @@ client.parse.batch.get_result(
 <dl>
 <dd>
 
-List your organization's saved `/pipeline` configs, newest first.
+List your organization's saved `/pipeline` configs, or only the ones you saved when you aren't an admin, newest first.
 </dd>
 </dl>
 </dd>
@@ -5253,7 +7119,7 @@ client.pipeline.configs.delete_all()
 <dl>
 <dd>
 
-Get one of your organization's saved `/pipeline` configs.
+Get a saved `/pipeline` config: any of your organization's, or one you saved when you aren't an admin.
 </dd>
 </dl>
 </dd>
@@ -5326,7 +7192,7 @@ client.pipeline.configs.get(
 <dl>
 <dd>
 
-Delete a saved config. Its id is refused afterwards.
+Delete a saved config. Its id is refused afterwards. With `If-Match`, only the version it names is deleted.
 </dd>
 </dl>
 </dd>
@@ -5375,6 +7241,14 @@ client.pipeline.configs.delete(
 <dl>
 <dd>
 
+**if_match:** `typing.Optional[str]` — The config's `etag`, or `*` for any.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
 **request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
     
 </dd>
@@ -5399,7 +7273,7 @@ client.pipeline.configs.delete(
 <dl>
 <dd>
 
-Rename a saved config, replace its whole config, or both. An empty body changes nothing.
+Rename a saved config, replace its whole config, or both. An empty body changes nothing. With `If-Match`, only the version it names is changed.
 </dd>
 </dl>
 </dd>
@@ -5441,6 +7315,14 @@ client.pipeline.configs.update(
 <dd>
 
 **config_id:** `str` — The saved config's `config_id`.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**if_match:** `typing.Optional[str]` — The config's `etag`, or `*` for any.
     
 </dd>
 </dl>
@@ -5552,7 +7434,7 @@ client.settings.org.get()
 <dl>
 <dd>
 
-Change your organization's settings. Only the fields you send change, and `{}` changes nothing. Only an organization admin can make changes. A new `default_api_version` takes effect within a minute.
+Change your organization's settings. Only the fields you send change, and `{}` changes nothing. Only an organization admin signed in to the dashboard can make changes, so an API key is refused. A new `default_api_version` takes effect within a minute.
 </dd>
 </dl>
 </dd>
@@ -5640,7 +7522,7 @@ client.settings.org.update()
 <dl>
 <dd>
 
-List your organization's saved `/split` configs, newest first.
+List your organization's saved `/split` configs, or only the ones you saved when you aren't an admin, newest first.
 </dd>
 </dl>
 </dd>
@@ -5854,7 +7736,7 @@ client.split.configs.delete_all()
 <dl>
 <dd>
 
-Get one of your organization's saved `/split` configs.
+Get a saved `/split` config: any of your organization's, or one you saved when you aren't an admin.
 </dd>
 </dl>
 </dd>
@@ -5927,7 +7809,7 @@ client.split.configs.get(
 <dl>
 <dd>
 
-Delete a saved config. Its id is refused afterwards.
+Delete a saved config. Its id is refused afterwards. With `If-Match`, only the version it names is deleted.
 </dd>
 </dl>
 </dd>
@@ -5976,6 +7858,14 @@ client.split.configs.delete(
 <dl>
 <dd>
 
+**if_match:** `typing.Optional[str]` — The config's `etag`, or `*` for any.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
 **request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
     
 </dd>
@@ -6000,7 +7890,7 @@ client.split.configs.delete(
 <dl>
 <dd>
 
-Rename a saved config, replace its whole config, or both. An empty body changes nothing.
+Rename a saved config, replace its whole config, or both. An empty body changes nothing. With `If-Match`, only the version it names is changed.
 </dd>
 </dl>
 </dd>
@@ -6049,6 +7939,14 @@ client.split.configs.update(
 <dl>
 <dd>
 
+**if_match:** `typing.Optional[str]` — The config's `etag`, or `*` for any.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
 **name:** `typing.Optional[str]` 
     
 </dd>
@@ -6090,7 +7988,7 @@ client.split.configs.update(
 <dl>
 <dd>
 
-List your organization's saved `/tables` configs, newest first.
+List your organization's saved `/tables` configs, or only the ones you saved when you aren't an admin, newest first.
 </dd>
 </dl>
 </dd>
@@ -6298,7 +8196,7 @@ client.tables.configs.delete_all()
 <dl>
 <dd>
 
-Get one of your organization's saved `/tables` configs.
+Get a saved `/tables` config: any of your organization's, or one you saved when you aren't an admin.
 </dd>
 </dl>
 </dd>
@@ -6371,7 +8269,7 @@ client.tables.configs.get(
 <dl>
 <dd>
 
-Delete a saved config. Its id is refused afterwards.
+Delete a saved config. Its id is refused afterwards. With `If-Match`, only the version it names is deleted.
 </dd>
 </dl>
 </dd>
@@ -6420,6 +8318,14 @@ client.tables.configs.delete(
 <dl>
 <dd>
 
+**if_match:** `typing.Optional[str]` — The config's `etag`, or `*` for any.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
 **request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
     
 </dd>
@@ -6444,7 +8350,7 @@ client.tables.configs.delete(
 <dl>
 <dd>
 
-Rename a saved config, replace its whole config, or both. An empty body changes nothing.
+Rename a saved config, replace its whole config, or both. An empty body changes nothing. With `If-Match`, only the version it names is changed.
 </dd>
 </dl>
 </dd>
@@ -6486,6 +8392,14 @@ client.tables.configs.update(
 <dd>
 
 **config_id:** `str` — The saved config's `config_id`.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**if_match:** `typing.Optional[str]` — The config's `etag`, or `*` for any.
     
 </dd>
 </dl>

@@ -6,12 +6,8 @@ import typing
 from importlib import import_module
 
 if typing.TYPE_CHECKING:
-    from .create_webhook_request_events_item import CreateWebhookRequestEventsItem
-    from .update_webhook_request_events_item import UpdateWebhookRequestEventsItem
-_dynamic_imports: typing.Dict[str, str] = {
-    "CreateWebhookRequestEventsItem": ".create_webhook_request_events_item",
-    "UpdateWebhookRequestEventsItem": ".update_webhook_request_events_item",
-}
+    from .list_eval_request_type import ListEvalRequestType
+_dynamic_imports: typing.Dict[str, str] = {"ListEvalRequestType": ".list_eval_request_type"}
 
 
 def __getattr__(attr_name: str) -> typing.Any:
@@ -35,4 +31,4 @@ def __dir__():
     return sorted(lazy_attrs)
 
 
-__all__ = ["CreateWebhookRequestEventsItem", "UpdateWebhookRequestEventsItem"]
+__all__ = ["ListEvalRequestType"]

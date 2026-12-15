@@ -5,14 +5,13 @@ import typing
 from ..core.client_wrapper import AsyncClientWrapper, SyncClientWrapper
 from ..core.request_options import RequestOptions
 from ..types.webhook_delete_response import WebhookDeleteResponse
+from ..types.webhook_event_name import WebhookEventName
 from ..types.webhook_list_response import WebhookListResponse
 from ..types.webhook_ping_response import WebhookPingResponse
 from ..types.webhook_post_response import WebhookPostResponse
 from ..types.webhook_response_base import WebhookResponseBase
 from ..types.webhook_rotate_response import WebhookRotateResponse
 from .raw_client import AsyncRawWebhookClient, RawWebhookClient
-from .types.create_webhook_request_events_item import CreateWebhookRequestEventsItem
-from .types.update_webhook_request_events_item import UpdateWebhookRequestEventsItem
 
 # this is used as the default value for optional parameters
 OMIT = typing.cast(typing.Any, ...)
@@ -35,7 +34,7 @@ class WebhookClient:
 
     def list(self, *, request_options: typing.Optional[RequestOptions] = None) -> WebhookListResponse:
         """
-        List your organization's webhooks, newest first, without their secrets or header values.
+        List your organization's webhooks, newest first, without their secrets or header values. Any member of the organization can, and each webhook's `url` is answered whole.
 
         Parameters
         ----------
@@ -63,7 +62,7 @@ class WebhookClient:
         self,
         *,
         url: str,
-        events: typing.Optional[typing.Sequence[CreateWebhookRequestEventsItem]] = OMIT,
+        events: typing.Optional[typing.Sequence[WebhookEventName]] = OMIT,
         description: typing.Optional[str] = OMIT,
         headers: typing.Optional[typing.Dict[str, str]] = OMIT,
         secret: typing.Optional[str] = OMIT,
@@ -77,7 +76,7 @@ class WebhookClient:
         url : str
             The URL Pulse sends events to: a public `https` URL on port 443, at most 2,048 characters, with no credentials in it. You can't change it later.
 
-        events : typing.Optional[typing.Sequence[CreateWebhookRequestEventsItem]]
+        events : typing.Optional[typing.Sequence[WebhookEventName]]
             The events to send, each named `<job type>.<status>`, such as `extract.completed`. Defaults to none.
 
         description : typing.Optional[str]
@@ -120,7 +119,7 @@ class WebhookClient:
 
     def get(self, webhook_id: str, *, request_options: typing.Optional[RequestOptions] = None) -> WebhookResponseBase:
         """
-        Get one of your organization's webhooks, without its secret or header values.
+        Get one of your organization's webhooks, without its secret or header values. Any member of the organization can, and its `url` is answered whole.
 
         Parameters
         ----------
@@ -186,7 +185,7 @@ class WebhookClient:
         self,
         webhook_id: str,
         *,
-        events: typing.Optional[typing.Sequence[UpdateWebhookRequestEventsItem]] = OMIT,
+        events: typing.Optional[typing.Sequence[WebhookEventName]] = OMIT,
         enabled: typing.Optional[bool] = OMIT,
         description: typing.Optional[str] = OMIT,
         headers: typing.Optional[typing.Dict[str, str]] = OMIT,
@@ -201,7 +200,7 @@ class WebhookClient:
         webhook_id : str
             The `webhook_id` that `POST /webhook` returned.
 
-        events : typing.Optional[typing.Sequence[UpdateWebhookRequestEventsItem]]
+        events : typing.Optional[typing.Sequence[WebhookEventName]]
             The events to send, replacing the current list. An event you add applies only to jobs created 15 seconds or more after this request.
 
         enabled : typing.Optional[bool]
@@ -328,7 +327,7 @@ class AsyncWebhookClient:
 
     async def list(self, *, request_options: typing.Optional[RequestOptions] = None) -> WebhookListResponse:
         """
-        List your organization's webhooks, newest first, without their secrets or header values.
+        List your organization's webhooks, newest first, without their secrets or header values. Any member of the organization can, and each webhook's `url` is answered whole.
 
         Parameters
         ----------
@@ -364,7 +363,7 @@ class AsyncWebhookClient:
         self,
         *,
         url: str,
-        events: typing.Optional[typing.Sequence[CreateWebhookRequestEventsItem]] = OMIT,
+        events: typing.Optional[typing.Sequence[WebhookEventName]] = OMIT,
         description: typing.Optional[str] = OMIT,
         headers: typing.Optional[typing.Dict[str, str]] = OMIT,
         secret: typing.Optional[str] = OMIT,
@@ -378,7 +377,7 @@ class AsyncWebhookClient:
         url : str
             The URL Pulse sends events to: a public `https` URL on port 443, at most 2,048 characters, with no credentials in it. You can't change it later.
 
-        events : typing.Optional[typing.Sequence[CreateWebhookRequestEventsItem]]
+        events : typing.Optional[typing.Sequence[WebhookEventName]]
             The events to send, each named `<job type>.<status>`, such as `extract.completed`. Defaults to none.
 
         description : typing.Optional[str]
@@ -431,7 +430,7 @@ class AsyncWebhookClient:
         self, webhook_id: str, *, request_options: typing.Optional[RequestOptions] = None
     ) -> WebhookResponseBase:
         """
-        Get one of your organization's webhooks, without its secret or header values.
+        Get one of your organization's webhooks, without its secret or header values. Any member of the organization can, and its `url` is answered whole.
 
         Parameters
         ----------
@@ -513,7 +512,7 @@ class AsyncWebhookClient:
         self,
         webhook_id: str,
         *,
-        events: typing.Optional[typing.Sequence[UpdateWebhookRequestEventsItem]] = OMIT,
+        events: typing.Optional[typing.Sequence[WebhookEventName]] = OMIT,
         enabled: typing.Optional[bool] = OMIT,
         description: typing.Optional[str] = OMIT,
         headers: typing.Optional[typing.Dict[str, str]] = OMIT,
@@ -528,7 +527,7 @@ class AsyncWebhookClient:
         webhook_id : str
             The `webhook_id` that `POST /webhook` returned.
 
-        events : typing.Optional[typing.Sequence[UpdateWebhookRequestEventsItem]]
+        events : typing.Optional[typing.Sequence[WebhookEventName]]
             The events to send, replacing the current list. An event you add applies only to jobs created 15 seconds or more after this request.
 
         enabled : typing.Optional[bool]

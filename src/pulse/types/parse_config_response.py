@@ -5,6 +5,7 @@ import typing
 import pydantic
 from ..core.pydantic_utilities import UniversalBaseModel
 from .parse_config import ParseConfig
+from .parse_config_response_created_by import ParseConfigResponseCreatedBy
 
 
 class ParseConfigResponse(UniversalBaseModel):
@@ -13,5 +14,14 @@ class ParseConfigResponse(UniversalBaseModel):
     config: ParseConfig
     created_at: str
     updated_at: str
+    created_by: typing.Optional[ParseConfigResponseCreatedBy] = pydantic.Field(default=None)
+    """
+    Who saved the config: a member, or an API key and its member.
+    """
+
+    etag: str = pydantic.Field()
+    """
+    This version of the config, sent as `If-Match` to change it.
+    """
 
     model_config: typing.ClassVar[pydantic.ConfigDict] = pydantic.ConfigDict(extra="allow", frozen=True)

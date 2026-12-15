@@ -2,6 +2,7 @@
 
 import typing_extensions
 from .pipeline_config import PipelineConfigParams
+from .pipeline_config_response_created_by import PipelineConfigResponseCreatedByParams
 
 
 class PipelineConfigResponseParams(typing_extensions.TypedDict):
@@ -10,3 +11,12 @@ class PipelineConfigResponseParams(typing_extensions.TypedDict):
     config: PipelineConfigParams
     created_at: str
     updated_at: str
+    created_by: typing_extensions.NotRequired[PipelineConfigResponseCreatedByParams]
+    """
+    Who saved the config: a member, or an API key and its member.
+    """
+
+    etag: str
+    """
+    This version of the config, sent as `If-Match` to change it.
+    """

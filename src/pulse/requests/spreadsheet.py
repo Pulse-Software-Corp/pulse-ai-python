@@ -24,7 +24,7 @@ class SpreadsheetParams(typing_extensions.TypedDict):
 
     raw_values: typing_extensions.NotRequired[bool]
     """
-    Set to `true` to add each cell's underlying value as its `raw_value`, such as `1201.67` where `content` shows `$1,202`.
+    Set to `true` to add each cell's underlying value as its `raw_value`, such as `1201.67` where `content` shows `$1,202`. The markdown then writes numbers as stored too; percentages and dates stay as shown.
     """
 
     cell_formatting: typing_extensions.NotRequired[bool]

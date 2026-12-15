@@ -12,6 +12,7 @@ from .environment import PulseEnvironment
 if typing.TYPE_CHECKING:
     from .charts.client import AsyncChartsClient, ChartsClient
     from .classify.client import AsyncClassifyClient, ClassifyClient
+    from .eval.client import AsyncEvalClient, EvalClient
     from .extract.client import AsyncExtractClient, ExtractClient
     from .parse.client import AsyncParseClient, ParseClient
     from .pipeline.client import AsyncPipelineClient, PipelineClient
@@ -121,6 +122,7 @@ class Pulse:
         self._pipeline: typing.Optional[PipelineClient] = None
         self._usage: typing.Optional[UsageClient] = None
         self._webhook: typing.Optional[WebhookClient] = None
+        self._eval: typing.Optional[EvalClient] = None
         self._settings: typing.Optional[SettingsClient] = None
 
     @property
@@ -194,6 +196,14 @@ class Pulse:
 
             self._webhook = WebhookClient(client_wrapper=self._client_wrapper)
         return self._webhook
+
+    @property
+    def eval(self):
+        if self._eval is None:
+            from .eval.client import EvalClient  # noqa: E402
+
+            self._eval = EvalClient(client_wrapper=self._client_wrapper)
+        return self._eval
 
     @property
     def settings(self):
@@ -319,6 +329,7 @@ class AsyncPulse:
         self._pipeline: typing.Optional[AsyncPipelineClient] = None
         self._usage: typing.Optional[AsyncUsageClient] = None
         self._webhook: typing.Optional[AsyncWebhookClient] = None
+        self._eval: typing.Optional[AsyncEvalClient] = None
         self._settings: typing.Optional[AsyncSettingsClient] = None
 
     @property
@@ -392,6 +403,14 @@ class AsyncPulse:
 
             self._webhook = AsyncWebhookClient(client_wrapper=self._client_wrapper)
         return self._webhook
+
+    @property
+    def eval(self):
+        if self._eval is None:
+            from .eval.client import AsyncEvalClient  # noqa: E402
+
+            self._eval = AsyncEvalClient(client_wrapper=self._client_wrapper)
+        return self._eval
 
     @property
     def settings(self):

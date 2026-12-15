@@ -4,9 +4,9 @@ import typing
 
 import pydantic
 from ..core.pydantic_utilities import UniversalBaseModel
+from .webhook_event_name import WebhookEventName
 from .webhook_ping_response import WebhookPingResponse
 from .webhook_post_response_disabled_reason import WebhookPostResponseDisabledReason
-from .webhook_post_response_events_item import WebhookPostResponseEventsItem
 
 
 class WebhookPostResponse(UniversalBaseModel):
@@ -24,7 +24,7 @@ class WebhookPostResponse(UniversalBaseModel):
     The URL Pulse sends this webhook's events to.
     """
 
-    events: typing.List[WebhookPostResponseEventsItem] = pydantic.Field()
+    events: typing.List[WebhookEventName] = pydantic.Field()
     """
     The events this webhook receives. An empty list means none.
     """

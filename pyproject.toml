@@ -1,14 +1,22 @@
 [project]
 name = "pulse-ai"
 dynamic = ["version"]
+license = "MIT"
+license-files = ["LICENSE"]
 
 [tool.poetry]
 name = "pulse-ai"
-version = "2.0.1"
-description = ""
+version = "2.1.0"
+description = "Python SDK for the Pulse API"
 readme = "README.md"
 authors = []
-keywords = []
+keywords = [
+    "pulse",
+    "document-extraction",
+    "ocr",
+    "pdf"
+]
+license = "MIT"
 classifiers = [
     "Intended Audience :: Developers",
     "Programming Language :: Python",
@@ -32,6 +40,8 @@ packages = [
 ]
 
 [tool.poetry.urls]
+Documentation = 'https://docs.runpulse.com/v2/sdks'
+Homepage = 'https://runpulse.com'
 Repository = 'https://github.com/Pulse-Software-Corp/pulse-ai-python'
 
 [tool.poetry.dependencies]

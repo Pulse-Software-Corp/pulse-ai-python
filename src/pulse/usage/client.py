@@ -31,7 +31,7 @@ class UsageClient:
         request_options: typing.Optional[RequestOptions] = None,
     ) -> UsageResponse:
         """
-        Get the pages processed and credits used by your organization's jobs created in the window, with your plan's credit allowance. Calling this endpoint is free.
+        Get the pages processed and credits used by your organization's jobs created in the window, with your plan's credit allowance. The totals are your organization's whoever asks. Calling this endpoint is free.
 
         Parameters
         ----------
@@ -85,7 +85,7 @@ class AsyncUsageClient:
         request_options: typing.Optional[RequestOptions] = None,
     ) -> UsageResponse:
         """
-        Get the pages processed and credits used by your organization's jobs created in the window, with your plan's credit allowance. Calling this endpoint is free.
+        Get the pages processed and credits used by your organization's jobs created in the window, with your plan's credit allowance. The totals are your organization's whoever asks. Calling this endpoint is free.
 
         Parameters
         ----------

@@ -18,7 +18,7 @@ class Storage(UniversalBaseModel):
 
     folder_id: typing.Optional[str] = pydantic.Field(default=None)
     """
-    The dashboard folder to save the result in. Sending it saves the result, so it's refused with `save: false`. Another organization's folder is ignored.
+    The dashboard folder to save the result in. Sending it saves the result, so it's refused with `save: false`. An id that names no folder you can use is refused.
     """
 
     model_config: typing.ClassVar[pydantic.ConfigDict] = pydantic.ConfigDict(extra="allow", frozen=True)

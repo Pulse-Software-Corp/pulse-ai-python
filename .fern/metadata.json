@@ -14,10 +14,10 @@
     "use_typeddict_requests": true,
     "use_typeddict_requests_for_file_upload": true
   },
-  "originGitCommit": "31a2314a8411d048463161b6691bee51479bdb6f",
+  "originGitCommit": "ea29bd21a2b22429760e0cc337ddf0fc5fa6d3f7",
   "originGitCommitIsDirty": false,
   "invokedBy": "ci",
-  "requestedVersion": "2.0.1",
+  "requestedVersion": "2.1.0",
   "ciProvider": "github",
-  "sdkVersion": "2.0.1"
+  "sdkVersion": "2.1.0"
 }

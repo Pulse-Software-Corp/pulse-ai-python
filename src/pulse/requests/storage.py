@@ -15,5 +15,5 @@ class StorageParams(typing_extensions.TypedDict):
 
     folder_id: typing_extensions.NotRequired[str]
     """
-    The dashboard folder to save the result in. Sending it saves the result, so it's refused with `save: false`. Another organization's folder is ignored.
+    The dashboard folder to save the result in. Sending it saves the result, so it's refused with `save: false`. An id that names no folder you can use is refused.
     """

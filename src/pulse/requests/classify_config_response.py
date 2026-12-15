@@ -2,6 +2,7 @@
 
 import typing_extensions
 from .classify_config import ClassifyConfigParams
+from .classify_config_response_created_by import ClassifyConfigResponseCreatedByParams
 
 
 class ClassifyConfigResponseParams(typing_extensions.TypedDict):
@@ -10,3 +11,12 @@ class ClassifyConfigResponseParams(typing_extensions.TypedDict):
     config: ClassifyConfigParams
     created_at: str
     updated_at: str
+    created_by: typing_extensions.NotRequired[ClassifyConfigResponseCreatedByParams]
+    """
+    Who saved the config: a member, or an API key and its member.
+    """
+
+    etag: str
+    """
+    This version of the config, sent as `If-Match` to change it.
+    """

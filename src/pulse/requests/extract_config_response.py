@@ -2,6 +2,7 @@
 
 import typing_extensions
 from .extract_config import ExtractConfigParams
+from .extract_config_response_created_by import ExtractConfigResponseCreatedByParams
 
 
 class ExtractConfigResponseParams(typing_extensions.TypedDict):
@@ -10,3 +11,12 @@ class ExtractConfigResponseParams(typing_extensions.TypedDict):
     config: ExtractConfigParams
     created_at: str
     updated_at: str
+    created_by: typing_extensions.NotRequired[ExtractConfigResponseCreatedByParams]
+    """
+    Who saved the config: a member, or an API key and its member.
+    """
+
+    etag: str
+    """
+    This version of the config, sent as `If-Match` to change it.
+    """

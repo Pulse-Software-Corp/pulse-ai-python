@@ -12,6 +12,7 @@ from ...core.pydantic_utilities import parse_obj_as
 from ...core.request_options import RequestOptions
 from ...core.serialization import convert_and_respect_annotation_metadata
 from ...errors.bad_request_error import BadRequestError
+from ...errors.conflict_error import ConflictError
 from ...errors.forbidden_error import ForbiddenError
 from ...errors.internal_server_error import InternalServerError
 from ...errors.not_found_error import NotFoundError
@@ -36,7 +37,7 @@ class RawConfigsClient:
         self, *, request_options: typing.Optional[RequestOptions] = None
     ) -> HttpResponse[PipelineConfigListResponse]:
         """
-        List your organization's saved `/pipeline` configs, newest first.
+        List your organization's saved `/pipeline` configs, or only the ones you saved when you aren't an admin, newest first.
 
         Parameters
         ----------
@@ -367,7 +368,7 @@ class RawConfigsClient:
         self, config_id: str, *, request_options: typing.Optional[RequestOptions] = None
     ) -> HttpResponse[PipelineConfigResponse]:
         """
-        Get one of your organization's saved `/pipeline` configs.
+        Get a saved `/pipeline` config: any of your organization's, or one you saved when you aren't an admin.
 
         Parameters
         ----------
@@ -476,15 +477,22 @@ class RawConfigsClient:
         raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
 
     def delete(
-        self, config_id: str, *, request_options: typing.Optional[RequestOptions] = None
+        self,
+        config_id: str,
+        *,
+        if_match: typing.Optional[str] = None,
+        request_options: typing.Optional[RequestOptions] = None,
     ) -> HttpResponse[ConfigDeleteResponse]:
         """
-        Delete a saved config. Its id is refused afterwards.
+        Delete a saved config. Its id is refused afterwards. With `If-Match`, only the version it names is deleted.
 
         Parameters
         ----------
         config_id : str
             The saved config's `config_id`.
+
+        if_match : typing.Optional[str]
+            The config's `etag`, or `*` for any.
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -500,6 +508,9 @@ class RawConfigsClient:
         _response = self._client_wrapper.httpx_client.request(
             f"pipeline/configs/{encode_path_param(config_id)}",
             method="DELETE",
+            headers={
+                "If-Match": str(if_match) if if_match is not None else None,
+            },
             request_options=_request_options_with_retries_disabled,
         )
         try:
@@ -556,6 +567,17 @@ class RawConfigsClient:
                         ),
                     ),
                 )
+            if _response.status_code == 409:
+                raise ConflictError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Problem,
+                        parse_obj_as(
+                            type_=Problem,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
             if _response.status_code == 500:
                 raise InternalServerError(
                     headers=dict(_response.headers),
@@ -591,17 +613,21 @@ class RawConfigsClient:
         self,
         config_id: str,
         *,
+        if_match: typing.Optional[str] = None,
         name: typing.Optional[str] = OMIT,
         config: typing.Optional[PipelineConfigParams] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> HttpResponse[PipelineConfigResponse]:
         """
-        Rename a saved config, replace its whole config, or both. An empty body changes nothing.
+        Rename a saved config, replace its whole config, or both. An empty body changes nothing. With `If-Match`, only the version it names is changed.
 
         Parameters
         ----------
         config_id : str
             The saved config's `config_id`.
+
+        if_match : typing.Optional[str]
+            The config's `etag`, or `*` for any.
 
         name : typing.Optional[str]
 
@@ -629,6 +655,7 @@ class RawConfigsClient:
             },
             headers={
                 "content-type": "application/json",
+                "If-Match": str(if_match) if if_match is not None else None,
             },
             request_options=_request_options_with_retries_disabled,
             omit=OMIT,
@@ -687,6 +714,17 @@ class RawConfigsClient:
                         ),
                     ),
                 )
+            if _response.status_code == 409:
+                raise ConflictError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Problem,
+                        parse_obj_as(
+                            type_=Problem,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
             if _response.status_code == 500:
                 raise InternalServerError(
                     headers=dict(_response.headers),
@@ -727,7 +765,7 @@ class AsyncRawConfigsClient:
         self, *, request_options: typing.Optional[RequestOptions] = None
     ) -> AsyncHttpResponse[PipelineConfigListResponse]:
         """
-        List your organization's saved `/pipeline` configs, newest first.
+        List your organization's saved `/pipeline` configs, or only the ones you saved when you aren't an admin, newest first.
 
         Parameters
         ----------
@@ -1058,7 +1096,7 @@ class AsyncRawConfigsClient:
         self, config_id: str, *, request_options: typing.Optional[RequestOptions] = None
     ) -> AsyncHttpResponse[PipelineConfigResponse]:
         """
-        Get one of your organization's saved `/pipeline` configs.
+        Get a saved `/pipeline` config: any of your organization's, or one you saved when you aren't an admin.
 
         Parameters
         ----------
@@ -1167,15 +1205,22 @@ class AsyncRawConfigsClient:
         raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
 
     async def delete(
-        self, config_id: str, *, request_options: typing.Optional[RequestOptions] = None
+        self,
+        config_id: str,
+        *,
+        if_match: typing.Optional[str] = None,
+        request_options: typing.Optional[RequestOptions] = None,
     ) -> AsyncHttpResponse[ConfigDeleteResponse]:
         """
-        Delete a saved config. Its id is refused afterwards.
+        Delete a saved config. Its id is refused afterwards. With `If-Match`, only the version it names is deleted.
 
         Parameters
         ----------
         config_id : str
             The saved config's `config_id`.
+
+        if_match : typing.Optional[str]
+            The config's `etag`, or `*` for any.
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -1191,6 +1236,9 @@ class AsyncRawConfigsClient:
         _response = await self._client_wrapper.httpx_client.request(
             f"pipeline/configs/{encode_path_param(config_id)}",
             method="DELETE",
+            headers={
+                "If-Match": str(if_match) if if_match is not None else None,
+            },
             request_options=_request_options_with_retries_disabled,
         )
         try:
@@ -1247,6 +1295,17 @@ class AsyncRawConfigsClient:
                         ),
                     ),
                 )
+            if _response.status_code == 409:
+                raise ConflictError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Problem,
+                        parse_obj_as(
+                            type_=Problem,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
             if _response.status_code == 500:
                 raise InternalServerError(
                     headers=dict(_response.headers),
@@ -1282,17 +1341,21 @@ class AsyncRawConfigsClient:
         self,
         config_id: str,
         *,
+        if_match: typing.Optional[str] = None,
         name: typing.Optional[str] = OMIT,
         config: typing.Optional[PipelineConfigParams] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> AsyncHttpResponse[PipelineConfigResponse]:
         """
-        Rename a saved config, replace its whole config, or both. An empty body changes nothing.
+        Rename a saved config, replace its whole config, or both. An empty body changes nothing. With `If-Match`, only the version it names is changed.
 
         Parameters
         ----------
         config_id : str
             The saved config's `config_id`.
+
+        if_match : typing.Optional[str]
+            The config's `etag`, or `*` for any.
 
         name : typing.Optional[str]
 
@@ -1320,6 +1383,7 @@ class AsyncRawConfigsClient:
             },
             headers={
                 "content-type": "application/json",
+                "If-Match": str(if_match) if if_match is not None else None,
             },
             request_options=_request_options_with_retries_disabled,
             omit=OMIT,
@@ -1369,6 +1433,17 @@ class AsyncRawConfigsClient:
                 )
             if _response.status_code == 404:
                 raise NotFoundError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        Problem,
+                        parse_obj_as(
+                            type_=Problem,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 409:
+                raise ConflictError(
                     headers=dict(_response.headers),
                     body=typing.cast(
                         Problem,

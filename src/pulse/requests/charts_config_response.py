@@ -2,6 +2,7 @@
 
 import typing_extensions
 from .charts_config import ChartsConfigParams
+from .charts_config_response_created_by import ChartsConfigResponseCreatedByParams
 
 
 class ChartsConfigResponseParams(typing_extensions.TypedDict):
@@ -10,3 +11,12 @@ class ChartsConfigResponseParams(typing_extensions.TypedDict):
     config: ChartsConfigParams
     created_at: str
     updated_at: str
+    created_by: typing_extensions.NotRequired[ChartsConfigResponseCreatedByParams]
+    """
+    Who saved the config: a member, or an API key and its member.
+    """
+
+    etag: str
+    """
+    This version of the config, sent as `If-Match` to change it.
+    """

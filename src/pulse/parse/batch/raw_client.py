@@ -56,7 +56,7 @@ class RawBatchClient:
             See core.File for more documentation
 
         file_urls : typing.Optional[typing.Sequence[str]]
-            Public `http` or `https` URLs, or `s3://` or `gs://` URLs of public objects or of your organization's Pulse files. Each is fetched when its job runs, so a signed URL must still be valid then.
+            Public `http` or `https` URLs, or `s3://` or `gs://` URLs of public objects or your Pulse files, fetched when each job runs, so signed URLs must stay valid. A private-network URL refuses the whole batch.
 
         folder_url : typing.Optional[str]
             A folder anyone can list and read, as `s3://<bucket>/<folder>/`, `gs://<bucket>/<folder>/`, `https://<account>.blob.core.windows.net/<container>/<folder>/` or the bucket's `https` URL. Hidden and archived files are skipped. It can hold at most 1,000 supported files and 10,000 objects.
@@ -333,7 +333,7 @@ class RawBatchClient:
         self, batch_id: str, *, request_options: typing.Optional[RequestOptions] = None
     ) -> HttpResponse[BatchStatusResponse]:
         """
-        Cancel a batch that hasn't ended. The batch becomes `canceled` at once, and its unfinished jobs are canceled within seconds. A job that finishes first keeps its result, so `summary` and the manifest can change until every job has ended. Anyone in your organization can cancel a batch. A batch that has already ended returns `409`.
+        Cancel a batch that hasn't ended. The batch becomes `canceled` at once, and its unfinished jobs are canceled within seconds. A job that finishes first keeps its result, so `summary` and the manifest can change until every job has ended. Only the user who started a batch, or an API key they created, can cancel it. A batch that has already ended returns `409`.
 
         Parameters
         ----------
@@ -604,7 +604,7 @@ class AsyncRawBatchClient:
             See core.File for more documentation
 
         file_urls : typing.Optional[typing.Sequence[str]]
-            Public `http` or `https` URLs, or `s3://` or `gs://` URLs of public objects or of your organization's Pulse files. Each is fetched when its job runs, so a signed URL must still be valid then.
+            Public `http` or `https` URLs, or `s3://` or `gs://` URLs of public objects or your Pulse files, fetched when each job runs, so signed URLs must stay valid. A private-network URL refuses the whole batch.
 
         folder_url : typing.Optional[str]
             A folder anyone can list and read, as `s3://<bucket>/<folder>/`, `gs://<bucket>/<folder>/`, `https://<account>.blob.core.windows.net/<container>/<folder>/` or the bucket's `https` URL. Hidden and archived files are skipped. It can hold at most 1,000 supported files and 10,000 objects.
@@ -881,7 +881,7 @@ class AsyncRawBatchClient:
         self, batch_id: str, *, request_options: typing.Optional[RequestOptions] = None
     ) -> AsyncHttpResponse[BatchStatusResponse]:
         """
-        Cancel a batch that hasn't ended. The batch becomes `canceled` at once, and its unfinished jobs are canceled within seconds. A job that finishes first keeps its result, so `summary` and the manifest can change until every job has ended. Anyone in your organization can cancel a batch. A batch that has already ended returns `409`.
+        Cancel a batch that hasn't ended. The batch becomes `canceled` at once, and its unfinished jobs are canceled within seconds. A job that finishes first keeps its result, so `summary` and the manifest can change until every job has ended. Only the user who started a batch, or an API key they created, can cancel it. A batch that has already ended returns `409`.
 
         Parameters
         ----------

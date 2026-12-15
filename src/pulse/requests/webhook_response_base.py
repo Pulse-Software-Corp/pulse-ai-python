@@ -3,8 +3,8 @@
 import typing
 
 import typing_extensions
+from ..types.webhook_event_name import WebhookEventName
 from ..types.webhook_response_base_disabled_reason import WebhookResponseBaseDisabledReason
-from ..types.webhook_response_base_events_item import WebhookResponseBaseEventsItem
 
 
 class WebhookResponseBaseParams(typing_extensions.TypedDict):
@@ -22,7 +22,7 @@ class WebhookResponseBaseParams(typing_extensions.TypedDict):
     The URL Pulse sends this webhook's events to.
     """
 
-    events: typing.Sequence[WebhookResponseBaseEventsItem]
+    events: typing.Sequence[WebhookEventName]
     """
     The events this webhook receives. An empty list means none.
     """

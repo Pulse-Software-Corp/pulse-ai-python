@@ -2,6 +2,7 @@
 
 import typing_extensions
 from .split_config import SplitConfigParams
+from .split_config_response_created_by import SplitConfigResponseCreatedByParams
 
 
 class SplitConfigResponseParams(typing_extensions.TypedDict):
@@ -10,3 +11,12 @@ class SplitConfigResponseParams(typing_extensions.TypedDict):
     config: SplitConfigParams
     created_at: str
     updated_at: str
+    created_by: typing_extensions.NotRequired[SplitConfigResponseCreatedByParams]
+    """
+    Who saved the config: a member, or an API key and its member.
+    """
+
+    etag: str
+    """
+    This version of the config, sent as `If-Match` to change it.
+    """

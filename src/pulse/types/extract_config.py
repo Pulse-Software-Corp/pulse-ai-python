@@ -36,7 +36,7 @@ class ExtractConfig(UniversalBaseModel):
 
     confidence: typing.Optional[ExtractConfigConfidence] = pydantic.Field(default=None)
     """
-    `agentic` gives more reliable confidence scores, at an extra charge per page. It must be enabled for your organization.
+    `agentic` gives more reliable confidence scores, at an extra charge per page.
     """
 
     format: typing.Optional[ExtractConfigFormat] = pydantic.Field(default=None)

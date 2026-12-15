@@ -97,7 +97,7 @@ class ParseClient:
 
     def get(self, parse_id: str, *, request_options: typing.Optional[RequestOptions] = None) -> ParseStatusResponse:
         """
-        Get a parse's status. Once it is `completed`, read its result at `GET /parse/{parse_id}/result`. Anyone in your organization can read the status.
+        Get a parse's status. Once it is `completed`, read its result at `GET /parse/{parse_id}/result`. An organization admin, or an API key acting as one, can read any parse of the organization; a member who isn't an admin, or a key or OAuth token acting as a member, reads only their own.
 
         Parameters
         ----------
@@ -159,7 +159,7 @@ class ParseClient:
 
     def get_result(self, parse_id: str, *, request_options: typing.Optional[RequestOptions] = None) -> ParseResult:
         """
-        Get a completed parse's Markdown, elements and requested outputs, with the pages and credits it used. Anyone in your organization can read it. If your organization's retention deletes a result the first time it's read, save the response, because a later read returns `410`.
+        Get a completed parse's Markdown, elements and requested outputs, with the pages and credits it used. An organization admin, or an API key acting as one, can read any parse of the organization; a member who isn't an admin, or a key or OAuth token acting as a member, reads only their own. If your organization's retention deletes a result the first time it's read, save the response, because a later read returns `410`.
 
         Parameters
         ----------
@@ -292,7 +292,7 @@ class AsyncParseClient:
         self, parse_id: str, *, request_options: typing.Optional[RequestOptions] = None
     ) -> ParseStatusResponse:
         """
-        Get a parse's status. Once it is `completed`, read its result at `GET /parse/{parse_id}/result`. Anyone in your organization can read the status.
+        Get a parse's status. Once it is `completed`, read its result at `GET /parse/{parse_id}/result`. An organization admin, or an API key acting as one, can read any parse of the organization; a member who isn't an admin, or a key or OAuth token acting as a member, reads only their own.
 
         Parameters
         ----------
@@ -374,7 +374,7 @@ class AsyncParseClient:
         self, parse_id: str, *, request_options: typing.Optional[RequestOptions] = None
     ) -> ParseResult:
         """
-        Get a completed parse's Markdown, elements and requested outputs, with the pages and credits it used. Anyone in your organization can read it. If your organization's retention deletes a result the first time it's read, save the response, because a later read returns `410`.
+        Get a completed parse's Markdown, elements and requested outputs, with the pages and credits it used. An organization admin, or an API key acting as one, can read any parse of the organization; a member who isn't an admin, or a key or OAuth token acting as a member, reads only their own. If your organization's retention deletes a result the first time it's read, save the response, because a later read returns `410`.
 
         Parameters
         ----------

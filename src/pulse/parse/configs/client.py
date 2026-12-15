@@ -31,7 +31,7 @@ class ConfigsClient:
 
     def list(self, *, request_options: typing.Optional[RequestOptions] = None) -> ParseConfigListResponse:
         """
-        List your organization's saved `/parse` configs, newest first.
+        List your organization's saved `/parse` configs, or only the ones you saved when you aren't an admin, newest first.
 
         Parameters
         ----------
@@ -117,7 +117,7 @@ class ConfigsClient:
 
     def get(self, config_id: str, *, request_options: typing.Optional[RequestOptions] = None) -> ParseConfigResponse:
         """
-        Get one of your organization's saved `/parse` configs.
+        Get a saved `/parse` config: any of your organization's, or one you saved when you aren't an admin.
 
         Parameters
         ----------
@@ -147,15 +147,22 @@ class ConfigsClient:
         return _response.data
 
     def delete(
-        self, config_id: str, *, request_options: typing.Optional[RequestOptions] = None
+        self,
+        config_id: str,
+        *,
+        if_match: typing.Optional[str] = None,
+        request_options: typing.Optional[RequestOptions] = None,
     ) -> ConfigDeleteResponse:
         """
-        Delete a saved config. Its id is refused afterwards.
+        Delete a saved config. Its id is refused afterwards. With `If-Match`, only the version it names is deleted.
 
         Parameters
         ----------
         config_id : str
             The saved config's `config_id`.
+
+        if_match : typing.Optional[str]
+            The config's `etag`, or `*` for any.
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -176,24 +183,28 @@ class ConfigsClient:
             config_id="config_id",
         )
         """
-        _response = self._raw_client.delete(config_id, request_options=request_options)
+        _response = self._raw_client.delete(config_id, if_match=if_match, request_options=request_options)
         return _response.data
 
     def update(
         self,
         config_id: str,
         *,
+        if_match: typing.Optional[str] = None,
         name: typing.Optional[str] = OMIT,
         config: typing.Optional[ParseConfigParams] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> ParseConfigResponse:
         """
-        Rename a saved config, replace its whole config, or both. An empty body changes nothing.
+        Rename a saved config, replace its whole config, or both. An empty body changes nothing. With `If-Match`, only the version it names is changed.
 
         Parameters
         ----------
         config_id : str
             The saved config's `config_id`.
+
+        if_match : typing.Optional[str]
+            The config's `etag`, or `*` for any.
 
         name : typing.Optional[str]
 
@@ -218,7 +229,9 @@ class ConfigsClient:
             config_id="config_id",
         )
         """
-        _response = self._raw_client.update(config_id, name=name, config=config, request_options=request_options)
+        _response = self._raw_client.update(
+            config_id, if_match=if_match, name=name, config=config, request_options=request_options
+        )
         return _response.data
 
 
@@ -239,7 +252,7 @@ class AsyncConfigsClient:
 
     async def list(self, *, request_options: typing.Optional[RequestOptions] = None) -> ParseConfigListResponse:
         """
-        List your organization's saved `/parse` configs, newest first.
+        List your organization's saved `/parse` configs, or only the ones you saved when you aren't an admin, newest first.
 
         Parameters
         ----------
@@ -351,7 +364,7 @@ class AsyncConfigsClient:
         self, config_id: str, *, request_options: typing.Optional[RequestOptions] = None
     ) -> ParseConfigResponse:
         """
-        Get one of your organization's saved `/parse` configs.
+        Get a saved `/parse` config: any of your organization's, or one you saved when you aren't an admin.
 
         Parameters
         ----------
@@ -389,15 +402,22 @@ class AsyncConfigsClient:
         return _response.data
 
     async def delete(
-        self, config_id: str, *, request_options: typing.Optional[RequestOptions] = None
+        self,
+        config_id: str,
+        *,
+        if_match: typing.Optional[str] = None,
+        request_options: typing.Optional[RequestOptions] = None,
     ) -> ConfigDeleteResponse:
         """
-        Delete a saved config. Its id is refused afterwards.
+        Delete a saved config. Its id is refused afterwards. With `If-Match`, only the version it names is deleted.
 
         Parameters
         ----------
         config_id : str
             The saved config's `config_id`.
+
+        if_match : typing.Optional[str]
+            The config's `etag`, or `*` for any.
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -426,24 +446,28 @@ class AsyncConfigsClient:
 
         asyncio.run(main())
         """
-        _response = await self._raw_client.delete(config_id, request_options=request_options)
+        _response = await self._raw_client.delete(config_id, if_match=if_match, request_options=request_options)
         return _response.data
 
     async def update(
         self,
         config_id: str,
         *,
+        if_match: typing.Optional[str] = None,
         name: typing.Optional[str] = OMIT,
         config: typing.Optional[ParseConfigParams] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> ParseConfigResponse:
         """
-        Rename a saved config, replace its whole config, or both. An empty body changes nothing.
+        Rename a saved config, replace its whole config, or both. An empty body changes nothing. With `If-Match`, only the version it names is changed.
 
         Parameters
         ----------
         config_id : str
             The saved config's `config_id`.
+
+        if_match : typing.Optional[str]
+            The config's `etag`, or `*` for any.
 
         name : typing.Optional[str]
 
@@ -476,5 +500,7 @@ class AsyncConfigsClient:
 
         asyncio.run(main())
         """
-        _response = await self._raw_client.update(config_id, name=name, config=config, request_options=request_options)
+        _response = await self._raw_client.update(
+            config_id, if_match=if_match, name=name, config=config, request_options=request_options
+        )
         return _response.data
