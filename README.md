@@ -51,7 +51,7 @@ Each endpoint is a group on the client, and every group has the same four calls.
 | `client.parse.get_result(parse_id)` | `GET /parse/{parse_id}/result` |
 | `client.parse.cancel(parse_id)` | `DELETE /parse/{parse_id}` |
 
-`classify`, `extract`, `split`, `tables`, `charts`, `pipeline` and `parse.batch` work the same way. Saved configs are in `client.<endpoint>.configs`, such as `client.extract.configs`. Webhooks are in `client.webhook`, usage is `client.usage.get()`, and organization settings are in `client.settings.org`.
+`classify`, `extract`, `split`, `tables`, `charts`, `pipeline` and `parse.batch` work the same way. Saved configs are in `client.<endpoint>.configs`, such as `client.extract.configs`. Webhooks are in `client.webhook`, evals are in `client.eval`, usage is `client.usage.get()`, and organization settings are in `client.settings.org`.
 
 Extract, Split, Tables and Charts read a completed parse by its `parse_id`:
 
@@ -72,6 +72,46 @@ job = client.extract.run(
 result = client.extract.get_result(job.extract_id)
 print(result.extraction.enriched)
 ```
+
+### Evals
+
+An [eval](https://docs.runpulse.com/v2/evals) scores a config on your own documents. Create a dataset, create an eval on it, start a run with a config, then read the scores. Evals need version 2.1.0 or later.
+
+```python
+import time
+
+dataset = client.eval.dataset.create_parse(
+    name="Invoices",
+    documents=[
+        {
+            "file_url": "https://example.com/invoice-1.pdf",
+            "ground_truth_url": "https://example.com/invoice-1.json",
+        },
+        {"file_url": "https://example.com/invoice-2.pdf"},
+    ],
+)
+
+evaluation = client.eval.create_parse(
+    name="Invoices, words first",
+    dataset_id=dataset.dataset_id,
+    weights={"words": 40, "layout": 30, "tables": 30},
+)
+
+run = client.eval.run.run_parse(
+    name="ultra-2",
+    eval_id=evaluation.eval_id,
+    config={"model": "ultra-2"},
+)
+
+while (status := client.eval.run.get_parse(run.run_id)).status == "processing":
+    time.sleep(10)
+
+if status.status == "completed":
+    result = client.eval.run.get_parse_result(run.run_id)
+    print(result.overall, result.scores)
+```
+
+Extract evals have the same calls, ending in `_extract`, such as `client.eval.run.run_extract(...)`. `client.eval.list()` and `client.eval.dataset.list()` list both kinds. Creating an eval beyond your plan's limit raises `PaymentRequiredError`. The second document above has no ground truth, so Pulse makes one, which [uses credits](https://docs.runpulse.com/v2/pricing#eval-runs).
 
 ### Async jobs
 
