@@ -1,6 +1,6 @@
 # Changelog
 
-## 2.1.0 (unreleased)
+## 2.1.0 (2026-12-15)
 
 - Added `client.eval`: datasets, evals and runs for parse and extract.
 - Saved configs: a response carries `etag` and `created_by`; `update` and `delete` take `if_match` and raise `ConflictError` on a `409`.
