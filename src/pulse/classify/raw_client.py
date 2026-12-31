@@ -91,12 +91,12 @@ class RawClassifyClient:
             files={
                 **({"file": file} if file is not None else {}),
                 **(
-                    {"config": (None, json.dumps(jsonable_encoder(config)), "application/json")}
+                    {"config": (None, json.dumps(jsonable_encoder(config)).encode("utf-8"), "application/json")}
                     if config is not OMIT
                     else {}
                 ),
                 **(
-                    {"async": (None, json.dumps(jsonable_encoder(async_)), "application/json")}
+                    {"async": (None, json.dumps(jsonable_encoder(async_)).encode("utf-8"), "application/json")}
                     if async_ is not OMIT
                     else {}
                 ),
@@ -736,12 +736,12 @@ class AsyncRawClassifyClient:
             files={
                 **({"file": file} if file is not None else {}),
                 **(
-                    {"config": (None, json.dumps(jsonable_encoder(config)), "application/json")}
+                    {"config": (None, json.dumps(jsonable_encoder(config)).encode("utf-8"), "application/json")}
                     if config is not OMIT
                     else {}
                 ),
                 **(
-                    {"async": (None, json.dumps(jsonable_encoder(async_)), "application/json")}
+                    {"async": (None, json.dumps(jsonable_encoder(async_)).encode("utf-8"), "application/json")}
                     if async_ is not OMIT
                     else {}
                 ),
