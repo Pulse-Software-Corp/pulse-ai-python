@@ -86,7 +86,7 @@ class RawPipelineClient:
             files={
                 **({"file": file} if file is not None else {}),
                 **(
-                    {"config": (None, json.dumps(jsonable_encoder(config)), "application/json")}
+                    {"config": (None, json.dumps(jsonable_encoder(config)).encode("utf-8"), "application/json")}
                     if config is not OMIT
                     else {}
                 ),
@@ -634,7 +634,7 @@ class AsyncRawPipelineClient:
             files={
                 **({"file": file} if file is not None else {}),
                 **(
-                    {"config": (None, json.dumps(jsonable_encoder(config)), "application/json")}
+                    {"config": (None, json.dumps(jsonable_encoder(config)).encode("utf-8"), "application/json")}
                     if config is not OMIT
                     else {}
                 ),

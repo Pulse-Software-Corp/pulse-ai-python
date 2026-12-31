@@ -91,17 +91,17 @@ class RawBatchClient:
             files={
                 **({"files": files} if files is not None else {}),
                 **(
-                    {"file_urls": (None, json.dumps(jsonable_encoder(file_urls)), "application/json")}
+                    {"file_urls": (None, json.dumps(jsonable_encoder(file_urls)).encode("utf-8"), "application/json")}
                     if file_urls is not OMIT
                     else {}
                 ),
                 **(
-                    {"max_depth": (None, json.dumps(jsonable_encoder(max_depth)), "application/json")}
+                    {"max_depth": (None, json.dumps(jsonable_encoder(max_depth)).encode("utf-8"), "application/json")}
                     if max_depth is not OMIT
                     else {}
                 ),
                 **(
-                    {"config": (None, json.dumps(jsonable_encoder(config)), "application/json")}
+                    {"config": (None, json.dumps(jsonable_encoder(config)).encode("utf-8"), "application/json")}
                     if config is not OMIT
                     else {}
                 ),
@@ -639,17 +639,17 @@ class AsyncRawBatchClient:
             files={
                 **({"files": files} if files is not None else {}),
                 **(
-                    {"file_urls": (None, json.dumps(jsonable_encoder(file_urls)), "application/json")}
+                    {"file_urls": (None, json.dumps(jsonable_encoder(file_urls)).encode("utf-8"), "application/json")}
                     if file_urls is not OMIT
                     else {}
                 ),
                 **(
-                    {"max_depth": (None, json.dumps(jsonable_encoder(max_depth)), "application/json")}
+                    {"max_depth": (None, json.dumps(jsonable_encoder(max_depth)).encode("utf-8"), "application/json")}
                     if max_depth is not OMIT
                     else {}
                 ),
                 **(
-                    {"config": (None, json.dumps(jsonable_encoder(config)), "application/json")}
+                    {"config": (None, json.dumps(jsonable_encoder(config)).encode("utf-8"), "application/json")}
                     if config is not OMIT
                     else {}
                 ),
